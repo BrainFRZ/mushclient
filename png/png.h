@@ -1,3 +1,6 @@
+// pragmas added by Nick Gammon
+#pragma warning( disable : 4115)  // named type definition in parentheses
+#pragma warning( disable : 4701)  // local variable 'x' may be used without having been initialized
 
 /* png.h - header file for PNG reference library
  *
