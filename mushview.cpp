@@ -4368,6 +4368,43 @@ BOOL CMUSHView::PreTranslateMessage(MSG* pMsg)
      } 
    }    // end of WM_KEYDOWN &&  m_bF1macro
 
+  // F5 defaults to Find Again, Shift+F5 to Find (unless the user has bound them)
+ if ( pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_F5 )
+   {
+   map<long, WORD>::const_iterator it;
+   CMUSHclientDoc* pDoc = GetDocument();
+   ASSERT_VALID(pDoc);
+
+   if (GetKeyState (VK_SHIFT) < 0 &&  // shift
+      GetKeyState (VK_CONTROL) >= 0)  // but not control
+     {
+     it = pDoc->m_AcceleratorToCommandMap.find (
+       ((FVIRTKEY | FNOINVERT | FSHIFT) << 16) | VK_F5);
+
+     if (it != pDoc->m_AcceleratorToCommandMap.end ())
+       OnAcceleratorCommand (it->second);          // user accelerator wins
+     else if (!pDoc->m_macros [MAC_SHIFT_F5].IsEmpty ())
+       OnMacroCommand (ID_MACRO_SHIFT_F5);         // then a user macro
+     else
+       OnDisplayFind ();                           // otherwise default to Find
+     return TRUE; // No more processing
+     }
+   if (GetKeyState (VK_CONTROL) >= 0 &&  // not control
+      GetKeyState (VK_SHIFT) >= 0)  // and not shift
+     {
+     it = pDoc->m_AcceleratorToCommandMap.find (
+       ((FVIRTKEY | FNOINVERT) << 16) | VK_F5);
+
+     if (it != pDoc->m_AcceleratorToCommandMap.end ())
+       OnAcceleratorCommand (it->second);          // user accelerator wins
+     else if (!pDoc->m_macros [MAC_F5].IsEmpty ())
+       OnMacroCommand (ID_MACRO_F5);               // then a user macro
+     else
+       OnDisplayFindagain ();                      // otherwise default to Find Again
+     return TRUE; // No more processing
+     }
+   }    // end of WM_KEYDOWN && VK_F5
+
   return CView::PreTranslateMessage(pMsg);
 }
 
